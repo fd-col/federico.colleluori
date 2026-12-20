@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Federico Colleluori</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/scripts/dark-mode.js"></script>
+  <script src="assets/scripts/agent.js" defer></script>
+  <script src="assets/scripts/admin.js"></script>
+
+  <link id="site-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='4' y='4' width='32' height='32' rx='9' 
+  fill='%230284c7'/%3E%3Cpath d='M13 26V14H20.5M13 20H18.5' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath 
+  d='M27.5 16.5C26.5 15 25 14 23.3 14C20.5 14 18.5 16.5 18.5 20C18.5 23.5 20.5 26 23.3 26C25 26 26.5 25 27.5 23.5' stroke='%23fef3c7' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#F8FAFC',
+            cerulean: '#0284C7',
+            skybrand: '#0EA5E9',
+            amberbrand: '#F59E0B',
+            orangebrand: '#EA580C',
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+            node3d: '0 6px 0 rgba(15, 23, 42, 0.14), 0 12px 24px -6px rgba(2, 132, 199, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .path-node {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .path-node:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .path-node:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.16); opacity: 0.12; }
+    }
+    .active-node-halo {
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <link rel="stylesheet" href="agent.css">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/80">
+    <div class="relative z-50 max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <div id="header-logo-trigger" class="flex items-center gap-3 min-w-0 cursor-pointer group">
+        <div id="header-logo-box" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-600 via-sky-500 to-amber-500 p-[2px] shadow-sm shrink-0 overflow-hidden">
+          <div id="header-logo-inner" class="w-full h-full rounded-[14px] bg-white flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="32" height="32" rx="9" fill="url(#fc_grad_dyn)"></rect>
+              <path d="M13 26V14H20.5M13 20H18.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M27.5 16.5C26.5 15 25 14 23.3 14C20.5 14 18.5 16.5 18.5 20C18.5 23.5 20.5 26 23.3 26C25 26 26.5 25 27.5 23.5" stroke="#FEF3C7" stroke-width="2.5" stroke-linecap="round"></path>
+              <defs>
+                <linearGradient id="fc_grad_dyn" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0284C7"></stop>
+                  <stop offset="0.65" stop-color="#0EA5E9"></stop>
+                  <stop offset="1" stop-color="#F59E0B"></stop>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div id="brand-name-display" class="font-bold text-sm sm:text-base tracking-tight text-slate-900 truncate group-hover:text-sky-700 transition">Federico Colleluori</div>
+          <div id="brand-role-display" class="font-mono text-[11px] sm:text-xs text-sky-700 font-medium truncate">Computer Science Engineer</div>
+        </div>
+      </div>
+
+      <nav aria-label="Menu principale" class="hidden lg:flex items-center gap-1.5 p-1 rounded-full bg-slate-100/90 border border-slate-200/80">
+        <button type="button" data-nav="agent" id="nav-desk-agent" data-active="true" aria-current="page" class="nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-white text-sky-700 shadow-xs border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5">Agent</button>
+        <button type="button" data-nav="percorso" id="nav-desk-percorso" class="nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-sky-700 hover:shadow-sm hover:-translate-y-0.5">Percorso</button>
+        <button type="button" data-nav="progetti" id="nav-desk-progetti" class="nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-sky-700 hover:shadow-sm hover:-translate-y-0.5">Progetti</button>
+        <button type="button" data-nav="profilo" id="nav-desk-profilo" class="nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-sky-700 hover:shadow-sm hover:-translate-y-0.5">Profilo</button>
+        <button type="button" data-nav="contatti" id="nav-desk-contatti" class="nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-sky-700 hover:shadow-sm hover:-translate-y-0.5">Contatti</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative" id="lang-dropdown-wrapper">
+          <button id="lang-dropdown-btn" type="button" aria-haspopup="listbox" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-mono font-semibold border border-slate-300 bg-white text-slate-800 hover:border-sky-500 transition cursor-pointer">
+            <span id="lang-current-flag" class="w-4 h-3 rounded-[2px] overflow-hidden inline-flex shrink-0"></span>
+            <span id="lang-current-code">IT</span>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div id="lang-dropdown-menu" role="listbox" class="absolute right-0 mt-2 w-36 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-50 hidden">
+            <button type="button" data-set-lang="it" class="w-full px-3.5 py-2 text-left text-xs font-mono flex items-center justify-between hover:bg-sky-50 text-slate-800 transition cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="w-4 h-3 rounded-[2px] overflow-hidden inline-flex shrink-0" id="flag-opt-it"></span>
+                <span>Italiano</span>
+              </span>
+              <span id="check-lang-it" class="text-sky-600 font-bold">&#10003;</span>
+            </button>
+            <button type="button" data-set-lang="en" class="w-full px-3.5 py-2 text-left text-xs font-mono flex items-center justify-between hover:bg-sky-50 text-slate-800 transition cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="w-4 h-3 rounded-[2px] overflow-hidden inline-flex shrink-0" id="flag-opt-en"></span>
+                <span>English</span>
+              </span>
+              <span id="check-lang-en" class="text-sky-600 font-bold hidden">&#10003;</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="header-write-btn" type="button" data-nav="contatti" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-mono font-semibold bg-gradient-to-r from-sky-600 to-sky-500 text-white hover:from-sky-700 hover:to-sky-600 shadow-sm transition cursor-pointer">
+          <span>Scrivimi</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-10 lg:hidden border-t border-slate-200/70 bg-slate-50/95 px-3 py-2">
+      <nav aria-label="Navigazione mobile" class="grid grid-cols-5 gap-1">
+        <button type="button" data-nav="agent" id="nav-mob-agent" data-active="true" aria-current="page" class="nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-bold flex items-center justify-center transition cursor-pointer bg-sky-600 text-white shadow-xs hover:bg-sky-700 hover:-translate-y-0.5">Agent</button>
+        <button type="button" data-nav="percorso" id="nav-mob-percorso" class="nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-semibold flex items-center justify-center transition cursor-pointer bg-white text-slate-700 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 hover:-translate-y-0.5">Percorso</button>
+        <button type="button" data-nav="progetti" id="nav-mob-progetti" class="nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-semibold flex items-center justify-center transition cursor-pointer bg-white text-slate-700 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 hover:-translate-y-0.5">Progetti</button>
+        <button type="button" data-nav="profilo" id="nav-mob-profilo" class="nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-semibold flex items-center justify-center transition cursor-pointer bg-white text-slate-700 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 hover:-translate-y-0.5">Profilo</button>
+        <button type="button" data-nav="contatti" id="nav-mob-contatti" class="nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-semibold flex items-center justify-center transition cursor-pointer bg-white text-slate-700 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 hover:-translate-y-0.5">Contatti</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <section id="view-agent" class="view-panel max-w-7xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-16 space-y-8" aria-labelledby="agent-kicker">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div class="max-w-2xl space-y-2.5">
+          <span id="agent-kicker" class="font-mono text-xs uppercase text-sky-700 font-bold block">Control room // portfolio</span>
+          <!-- Restore the title and intro by removing these comment markers. -->
+          <!--
+          <h1 id="agent-heading" class="font-serif text-4xl sm:text-5xl text-slate-900">Una carriera, quattro prove.</h1>
+          <p id="agent-intro" class="text-sm sm:text-base text-slate-600 leading-relaxed">Dalle basi in informatica ai progetti immersivi: prove reali, in 30 secondi.</p>
+          -->
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="agent-sound-toggle" type="button" title="Attiva suoni" aria-label="Attiva suoni" aria-pressed="false" class="agent-sound-toggle is-muted min-h-[40px] w-10 p-0 rounded-full border font-mono transition cursor-pointer inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+            <svg aria-hidden="true" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13" /><line id="agent-sound-slash" x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" /></svg>
+          </button>
+          <button id="agent-toggle" type="button" aria-pressed="false" class="min-h-[42px] px-4 py-2 rounded-full border border-sky-200 bg-sky-50 text-sky-800 text-xs font-mono font-semibold hover:bg-sky-100 transition cursor-pointer">Pausa</button>
+          <button id="agent-restart" type="button" class="min-h-[38px] px-3.5 py-2 rounded-full border border-teal-200 bg-teal-50 text-teal-900 font-mono text-xs font-semibold hover:bg-teal-100 transition cursor-pointer">Ricomincia</button>
+        </div>
+      </div>
+
+      <p id="agent-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <aside class="order-2 lg:order-1 lg:col-span-3">
+          <h2 id="agent-route-label" class="font-mono text-xs uppercase text-slate-500 font-bold mb-3">Signal path</h2>
+          <nav id="agent-step-list" aria-label="Tappe del tour" class="space-y-2"></nav>
+        </aside>
+
+        <article id="agent-story-stage" class="order-1 lg:order-2 lg:col-span-9 min-w-0" aria-live="off">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span id="agent-step-count" class="font-mono text-xs font-bold text-slate-500">Tappa 1 di 4</span>
+            <span id="agent-status" class="font-mono text-[11px] uppercase text-sky-700 font-bold">Sto raccontando questa tappa</span>
+          </div>
+          <div id="agent-progress" role="progressbar" aria-label="Avanzamento del tour" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" class="w-full h-1 rounded-full bg-slate-100 overflow-hidden mb-6">
+            <div id="agent-progress-fill" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-500" style="width: 25%;"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <figure id="agent-media-frame" class="relative md:col-span-7 aspect-video overflow-hidden border border-slate-200 bg-slate-950">
+              <img id="agent-media" class="w-full h-full object-contain" alt="" decoding="async" fetchpriority="low">
+              <figcaption id="agent-media-caption" class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 px-3 py-2 bg-slate-950/85 text-sky-100 font-mono text-[10px] uppercase">
+                <span id="agent-media-label">Thesis // Deep learning</span>
+                <span id="agent-media-index" class="text-amber-300">01 / 04</span>
+              </figcaption>
+            </figure>
+            <div class="md:col-span-5 py-2">
+              <div class="flex items-center gap-2 mb-4">
+                <span id="agent-year" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">2023</span>
+                <span id="agent-organization" class="font-mono text-xs text-sky-700 font-medium"></span>
+              </div>
+              <h2 id="agent-step-title" class="font-serif text-3xl sm:text-4xl text-slate-900 leading-tight">Laurea triennale</h2>
+              <p id="agent-copy" class="agent-copy mt-4 text-base sm:text-lg text-slate-600 leading-relaxed min-h-[7rem]" data-typing="false"></p>
+            </div>
+          </div>
+        </article>
+
+        <article id="agent-finale" hidden class="order-1 lg:order-2 lg:col-span-9 min-h-[58vh] border border-slate-200 px-6 py-10 sm:px-12 sm:py-14 flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <div aria-hidden="true" class="absolute inset-x-8 top-8 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent"></div>
+          <span id="agent-finale-eyebrow" class="font-mono text-[11px] uppercase text-cyan-700 font-bold mb-6">Fine trasmissione // tocca a te</span>
+          <h2 id="agent-finale-title" class="agent-finale-title font-serif text-4xl sm:text-6xl text-slate-900 leading-tight max-w-3xl">Cosa dovremmo costruire insieme?</h2>
+          <p id="agent-finale-intro" class="agent-finale-intro mt-5 text-sm sm:text-base text-slate-600 max-w-xl">Scegli un punto di partenza. Il messaggio resta tuo.</p>
+          <div id="agent-topic-list" class="agent-topic-list relative mx-auto mt-5 aspect-square w-full max-w-[240px] sm:max-w-[500px]" role="group"></div>
+          <div aria-hidden="true" class="absolute inset-x-8 bottom-8 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-percorso" class="view-panel max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 pb-16 hidden">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div class="max-w-2xl space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 font-mono text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="percorso-badge">Dal presente alle origini</span>
+          </div>
+          <h1 id="percorso-title" class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-slate-900">Esplora il mio percorso a ritroso.</h1>
+          <p id="percorso-subtitle" class="text-sm sm:text-base text-slate-600 leading-relaxed">Parti dalle esperienze più recenti in VR, AI e software moderno e scendi tappa dopo tappa.</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-soft lg:min-w-[330px] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="guide-label" class="font-mono text-[11px] uppercase tracking-wider text-sky-700 font-bold">Guida Interattiva</span>
+            <span id="journey-step-counter" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Tappa 1 di 1</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200/70">
+            <div id="journey-progress-fill" class="h-full rounded-full bg-gradient-to-r from-sky-500 via-cerulean to-amber-500 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button id="btn-prev-step" type="button" class="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40 text-xs font-mono font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span>Più recente</span>
+            </button>
+            <button id="btn-next-step" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 disabled:opacity-40 text-xs font-mono font-semibold text-white flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+              <span>Indietro nel tempo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-6 bg-white/95 border border-slate-200/90 rounded-[2rem] p-5 sm:p-8 shadow-soft relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 pb-5 mb-2 border-b border-slate-100">
+            <span id="map-header-title" class="font-mono text-xs font-bold text-sky-700 uppercase tracking-wider">Mappa delle Tappe</span>
+            <span id="map-header-hint" class="font-mono text-[11px] text-slate-400">Tocca un nodo per aprirlo</span>
+          </div>
+          <div id="winding-path-container" class="relative py-4 space-y-6"></div>
+          <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-mono text-xs font-bold flex items-center justify-center">START</span>
+              <span id="map-start-note" class="text-xs text-slate-500">Le basi su cui costruisco i prossimi progetti.</span>
+            </div>
+            <button id="map-see-all-btn" type="button" data-nav="progetti" class="text-xs font-mono font-semibold text-sky-700 hover:text-sky-900 underline underline-offset-4 cursor-pointer shrink-0">Vedi tutti</button>
+          </div>
+        </div>
+        <div id="active-stage-spotlight" class="lg:col-span-6 lg:sticky lg:top-24"></div>
+      </div>
+    </section>
+
+    <section id="view-progetti" class="view-panel max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 pb-16 hidden">
+      <div class="mb-8 space-y-2.5">
+        <span id="progetti-kicker" class="font-mono text-xs uppercase tracking-wider text-sky-700 font-bold block">Progetti</span>
+        <h2 id="progetti-heading" class="font-serif text-3xl sm:text-5xl text-slate-900">Lavori e progetti selezionati.</h2>
+        <p id="progetti-subtitle" class="text-sm sm:text-base text-slate-600 max-w-2xl">Esplora i progetti per ambito o apri i dettagli completi.</p>
+      </div>
+      <div id="project-filters" class="flex flex-wrap gap-2 mb-6"></div>
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <section id="view-profilo" class="view-panel max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 pb-16 hidden space-y-12">
+      <div class="bg-white border border-slate-200 rounded-[2rem] p-6 sm:p-8 shadow-soft space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <span id="prof-badge-1" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-sky-50 text-sky-800 border border-sky-200">Computer Science</span>
+          <span id="prof-badge-2" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200">AI &amp; XR</span>
+        </div>
+        <h2 id="prof-main-title" class="font-serif text-3xl sm:text-5xl text-slate-900">Profilo</h2>
+        <p id="prof-main-desc" class="text-sm sm:text-base text-slate-600 max-w-3xl"></p>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a id="profile-cv-btn" href="#contatti" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-mono font-semibold">
+            <span id="prof-cv-label">Scarica Curriculum Vitae (PDF)</span>
+          </a>
+          <button id="prof-back-path-btn" type="button" data-nav="percorso" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-mono font-semibold text-slate-700 cursor-pointer">
+            <span>Torna al percorso</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h3 id="prof-skills-header" class="font-mono text-xs uppercase tracking-wider text-slate-500 font-bold">Competenze &amp; Esperienze</h3>
+        <div class="space-y-2">
+          <span id="prof-eu-kicker" class="font-mono text-[11px] uppercase tracking-wider text-sky-700 font-bold block">Percorsi</span>
+          <h4 id="prof-eu-title" class="font-serif text-2xl sm:text-3xl text-slate-900">Percorsi formativi e internazionali</h4>
+          <p id="prof-eu-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        </div>
+        <div id="pathways-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="space-y-2 pt-6">
+          <span id="prof-lang-kicker" class="font-mono text-[11px] uppercase tracking-wider text-sky-700 font-bold block">Lingue</span>
+          <h4 id="prof-lang-title" class="font-serif text-2xl sm:text-3xl text-slate-900">Lingue parlate</h4>
+          <p id="prof-lang-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        </div>
+        <div id="languages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="space-y-2 pt-6">
+          <span id="prof-sport-kicker" class="font-mono text-[11px] uppercase tracking-wider text-amber-700 font-bold block">Sport</span>
+          <h4 id="prof-sport-title" class="font-serif text-2xl sm:text-3xl text-slate-900">Sport e attività</h4>
+          <p id="prof-sport-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        </div>
+        <div id="sports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div class="space-y-2 pt-6">
+          <span id="prof-vol-kicker" class="font-mono text-[11px] uppercase tracking-wider text-emerald-700 font-bold block">Volontariato</span>
+          <h4 id="prof-vol-title" class="font-serif text-2xl sm:text-3xl text-slate-900">Volontariato e community</h4>
+          <p id="prof-vol-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        </div>
+        <div id="volunteering-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </div>
+    </section>
+
+    <section id="view-contatti" class="view-panel max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 pb-16 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <span id="cont-kicker" class="font-mono text-xs uppercase tracking-wider text-sky-700 font-bold block">Contatti</span>
+          <h2 id="cont-heading" class="font-serif text-3xl sm:text-5xl text-slate-900">Parliamo di un progetto.</h2>
+          <p id="cont-desc" class="text-sm sm:text-base text-slate-600"></p>
+          <div id="contact-view-details" class="space-y-3"></div>
+          <a id="contact-view-cv-btn" href="#contatti" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono font-semibold text-slate-800">
+            <span id="cont-cv-label">Scarica Curriculum Vitae (PDF)</span>
+          </a>
+        </div>
+
+        <div id="contact-form-panel" tabindex="-1" class="lg:col-span-7 bg-white border border-slate-200 rounded-[2rem] p-6 sm:p-8 shadow-soft">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <h3 id="cont-form-title" tabindex="-1" class="font-bold text-lg text-slate-900">Invia un messaggio</h3>
+            <span id="cont-form-badge" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Diretto</span>
+          </div>
+          <form id="contact-form" class="space-y-4 text-xs sm:text-sm">
+            <div>
+              <label id="lbl-msg-name" for="msg-name" class="block font-mono text-xs text-slate-600 mb-1">Nome</label>
+              <input id="msg-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label id="lbl-msg-email" for="msg-email" class="block font-mono text-xs text-slate-600 mb-1">Email</label>
+              <input id="msg-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label id="lbl-msg-subject" for="msg-subject" class="block font-mono text-xs text-slate-600 mb-1">Oggetto</label>
+              <input id="msg-subject" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            </div>
+            <div>
+              <label id="lbl-msg-body" for="msg-body" class="block font-mono text-xs text-slate-600 mb-1">Messaggio</label>
+              <textarea id="msg-body" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span id="form-status-text" class="font-mono text-xs text-slate-500"></span>
+              <button id="btn-submit-contact" type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-mono text-xs font-bold cursor-pointer">Invia</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="case-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5 text-slate-900">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-2">
+          <div id="cm-badges" class="flex flex-wrap items-center gap-2"></div>
+          <h3 id="cm-title" class="font-serif text-3xl text-slate-900 leading-tight"></h3>
+          <p id="cm-org" class="font-mono text-xs text-sky-700 font-medium"></p>
+        </div>
+        <button id="cm-close-btn" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold cursor-pointer">&#10005;</button>
+      </div>
+      <div id="cm-media-box" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 h-56"></div>
+      <div class="space-y-3.5 text-xs sm:text-sm">
+        <div class="case-block rounded-2xl bg-sky-50/70 border border-sky-200/80 border-l-4 border-l-sky-600 p-4">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>
+            <span id="cm-lbl-context" class="font-mono text-xs uppercase tracking-wider text-sky-900 font-bold">Contesto</span>
+          </div>
+          <p id="cm-context" class="text-slate-800 leading-relaxed"></p>
+        </div>
+        <div class="case-block rounded-2xl bg-amber-50/70 border border-amber-200/80 border-l-4 border-l-amber-500 p-4">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="cm-lbl-solution" class="font-mono text-xs uppercase tracking-wider text-amber-900 font-bold">Soluzione</span>
+          </div>
+          <p id="cm-solution" class="text-slate-800 leading-relaxed"></p>
+        </div>
+        <div class="case-block rounded-2xl bg-emerald-50/70 border border-emerald-200/80 border-l-4 border-l-emerald-600 p-4">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+            <span id="cm-lbl-outcome" class="font-mono text-xs uppercase tracking-wider text-emerald-900 font-bold">Risultato</span>
+          </div>
+          <p id="cm-outcome" class="text-slate-800 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="cm-note-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950"></div>
+      <div>
+        <span id="cm-lbl-tags" class="font-mono text-[11px] uppercase tracking-wider text-slate-400 font-bold block mb-2">Tecnologie</span>
+        <div id="cm-tags" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div id="cm-actions" class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100"></div>
+    </div>
+  </div>
+
+  <div id="analytics-disclaimer-banner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-slate-900 text-white border border-slate-700 rounded-2xl p-4 shadow-2xl hidden space-y-2.5">
+    <div id="disc-title" class="font-mono text-xs font-bold text-amber-300">Privacy &amp; Analytics</div>
+    <p id="disc-text" class="text-xs text-slate-300 leading-relaxed"></p>
+    <div class="flex justify-end">
+      <button id="btn-dismiss-disclaimer" type="button" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-semibold cursor-pointer">OK</button>
+    </div>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white font-mono text-xs font-semibold shadow-xl hidden"></div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 px-4 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span id="footer-copyright"></span>
+      <div id="footer-contacts-line" class="flex flex-wrap items-center gap-2 font-mono"></div>
+    </div>
+  </footer>
+
+  <script>
+    (function initInlineDarkMode() {
+      const savedTheme = localStorage.getItem('fc_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      const st = document.createElement('style');
+      st.id = 'fc-inline-dark-styles';
+      st.textContent = `
+        html.dark { color-scheme: dark; }
+        html.dark, html.dark body, html.dark main, html.dark [id*="view"] {
+          background-color: #090d16 !important;
+          color: #f8fafc !important;
+        }
+        html.dark header,
+        html.dark header > div,
+        html.dark header nav {
+          background-color: #0f172a !important;
+          background-image: none !important;
+          backdrop-filter: none !important;
+          border-color: rgba(148, 163, 184, 0.22) !important;
+        }
+        html.dark header button:not(.nav-tab):not(.nav-tab-mobile),
+        html.dark header a {
+          background-color: #162033 !important;
+          color: #f8fafc !important;
+          border-color: rgba(148, 163, 184, 0.24) !important;
+        }
+        html.dark header #header-write-btn {
+          background-color: #0284c7 !important;
+          background-image: linear-gradient(to right, #0284c7, #0ea5e9) !important;
+          color: #ffffff !important;
+        }
+        html.dark .bg-white,
+        html.dark .bg-white\/90,
+        html.dark .bg-white\/95,
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/95,
+        html.dark .bg-slate-100,
+        html.dark .bg-slate-100\/90,
+        html.dark .bg-slate-200,
+        html.dark .bg-sky-50,
+        html.dark .bg-amber-50,
+        html.dark .bg-amber-100,
+        html.dark .bg-emerald-50,
+        html.dark .bg-indigo-50,
+        html.dark .bg-rose-50,
+        html.dark .bg-rose-100 {
+          background-color: #111827 !important;
+          color: #f8fafc !important;
+          border-color: rgba(148, 163, 184, 0.22) !important;
+        }
+        html.dark .bg-gradient-to-r,
+        html.dark .bg-gradient-to-br,
+        html.dark [class*="from-"],
+        html.dark [class*="to-"] {
+          background-image: linear-gradient(to right, var(--tw-gradient-from), var(--tw-gradient-to)) !important;
+        }
+        html.dark .bg-gradient-to-br.from-indigo-500.to-sky-600,
+        html.dark .bg-gradient-to-r.from-indigo-500.to-sky-600 {
+          --tw-gradient-from: #6366f1 !important;
+          --tw-gradient-to: #0284c7 !important;
+          background-image: linear-gradient(to right, #6366f1, #0284c7) !important;
+        }
+        html.dark #journey-progress-fill {
+          background-image: linear-gradient(to right, #0ea5e9, #0284c7, #f59e0b) !important;
+        }
+        html.dark #winding-path-container,
+        html.dark #winding-path-container > div,
+        html.dark #winding-path-container .border-dashed {
+          background-color: transparent !important;
+          border-color: rgba(148, 163, 184, 0.28) !important;
+        }
+        html.dark .path-node {
+          background-color: #111827 !important;
+          border-color: rgba(148, 163, 184, 0.28) !important;
+        }
+        html.dark .path-node span.bg-slate-900 {
+          background-color: #0284c7 !important;
+          color: #ffffff !important;
+          border-color: #111827 !important;
+        }
+        html.dark .bg-indigo-50,
+        html.dark [class*="bg-indigo-50"],
+        html.dark .path-node span.border-indigo-200,
+        html.dark #active-stage-spotlight span.border-indigo-200,
+        html.dark #projects-grid span.border-indigo-200,
+        html.dark #case-modal span.border-indigo-200 {
+          background-color: #1e1b4b !important;
+          color: #e0e7ff !important;
+          border-color: rgba(129, 140, 248, 0.45) !important;
+        }
+        html.dark .case-block {
+          background-color: #162033 !important;
+          border-color: rgba(148, 163, 184, 0.24) !important;
+        }
+        html.dark .case-block:nth-child(1) { border-left-color: #38bdf8 !important; }
+        html.dark .case-block:nth-child(2) { border-left-color: #fbbf24 !important; }
+        html.dark .case-block:nth-child(3) { border-left-color: #34d399 !important; }
+        html.dark h1, html.dark h2, html.dark h3, html.dark h4,
+        html.dark .text-slate-900, html.dark .text-slate-800,
+        html.dark .text-sky-900, html.dark .text-amber-900, html.dark .text-amber-950,
+        html.dark .text-emerald-900, html.dark .text-indigo-900, html.dark .text-rose-900 { color: #f8fafc !important; }
+        html.dark .text-slate-700, html.dark .text-slate-600 { color: #e2e8f0 !important; }
+        html.dark .text-slate-500, html.dark .text-slate-400 { color: #cbd5e1 !important; }
+        html.dark .text-sky-700, html.dark .text-sky-800 { color: #7dd3fc !important; }
+        html.dark .text-amber-700, html.dark .text-amber-800 { color: #fcd34d !important; }
+        html.dark .text-emerald-700, html.dark .text-emerald-800 { color: #6ee7b7 !important; }
+      `;
+      document.head.appendChild(st);
+    })();
+
+  </script>
+
+  <script id="portfolio-state-data" type="application/json">
+  {
+    "brand": {
+      "name": "Federico Colleluori",
+      "role": "Computer Science Engineer",
+      "email": "federicocolleluori@gmail.com",
+      "cvUrl": "#contatti",
+      "githubUrl": "https://github.com/FedericoColleluori",
+      "linkedinUrl": "https://www.linkedin.com/in/federicocolleluori",
+      "formspreeUrl": "",
+      "logoUrl": "",
+      "logoDataUrl": "",
+      "showAnalyticsDisclaimer": false,
+      "analyticsConfig": ""
+    },
+    "security": {
+      "authMode": "local_vault",
+      "salt": "fc_salt_v1",
+      "externalAuthUrl": "",
+      "credentialHash": ""
+    },
+    "categories": [
+      {
+        "id": "all",
+        "it": "Tutti",
+        "en": "All"
+      },
+      {
+        "id": "software",
+        "it": "Software & AI",
+        "en": "Software & AI"
+      },
+      {
+        "id": "xr",
+        "it": "VR / XR",
+        "en": "VR / XR"
+      },
+      {
+        "id": "education",
+        "it": "Formazione",
+        "en": "Education"
+      },
+      {
+        "id": "community",
+        "it": "Community & Web",
+        "en": "Community & Web"
+      }
+    ],
+    "milestones": [
+      {
+        "id": "ms_aislab",
+        "year": "2026",
+        "categoryId": "xr",
+        "theme": "indigo",
+        "icon": "code",
+        "titleIt": "Tirocinio XR & Multi-Agent AI",
+        "titleEn": "XR & Multi-Agent AI Internship",
+        "organization": "Applied Intelligent Agents Lab (AISLab)",
+        "locationIt": "Svizzera",
+        "locationEn": "Switzerland",
+        "summaryIt": "Cinque mesi dedicati allo sviluppo di soluzioni Extended Reality (XR) integrate con agenti intelligenti per scenari healthcare.",
+        "summaryEn": "Five-month internship developing Extended Reality (XR) solutions powered by intelligent agent architectures for healthcare scenarios.",
+        "contextIt": "Integrazione tra sistemi multi-agente e ambienti immersivi per supportare la formazione e l'interazione in ambito sanitario.",
+        "contextEn": "Integrating multi-agent systems with immersive environments to support training and interaction in healthcare.",
+        "solutionIt": "Progettazione di workflow interattivi in XR combinando logiche ad agenti intelligenti e interfacce intuitive.",
+        "solutionEn": "Designed interactive XR workflows combining intelligent agent logic with intuitive interfaces.",
+        "outcomeIt": "Prototipi funzionanti per la simulazione di casi clinici e interazione uomo-agente.",
+        "outcomeEn": "Working prototypes for clinical scenario simulation and human-agent interaction.",
+        "agentStoryIt": "Ho prototipato esperienze XR con agenti intelligenti per simulazioni e interazioni in ambito sanitario.",
+        "agentStoryEn": "I prototyped XR experiences with intelligent agents for healthcare simulations and human-agent interaction.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "assets/images/clip_VR_hospital_agent_poster.jpg",
+        "agentMediaUrl": "assets/gif/clip_VR_hospital.gif",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "XR",
+          "Multi-Agent AI",
+          "Healthcare",
+          "Unity"
+        ]
+      },
+      {
+        "id": "ms_eventlab",
+        "year": "2026",
+        "categoryId": "xr",
+        "theme": "sky",
+        "icon": "code",
+        "titleIt": "Simulazioni VR & Virtual Embodiment",
+        "titleEn": "VR Simulations & Virtual Embodiment",
+        "organization": "EventLab — Universitat de Barcelona",
+        "locationIt": "Barcellona, Spagna",
+        "locationEn": "Barcelona, Spain",
+        "summaryIt": "Implementazione tecnica in Unity 6 e QuickVR di due ambienti immersivi su Meta Quest 3 per la tesi magistrale, con analisi statistiche in Python.",
+        "summaryEn": "Technical implementation in Unity 6 and QuickVR of two immersive Meta Quest 3 environments for the Master's dissertation, paired with Python statistical analysis.",
+        "contextIt": "Studio sperimentale sulla riduzione dei bias impliciti tramite il paradigma del Golden Rule Embodiment con 32 partecipanti.",
+        "contextEn": "Experimental study on reducing implicit bias through the Golden Rule Embodiment paradigm with 32 participants.",
+        "solutionIt": "Sviluppo in C#, URP, OpenXR, OVR Lip Sync, NavMesh e Animation Rigging di una simulazione di folla e di uno scenario bystander in supermercato. Analisi ANCOVA e t-test in Python.",
+        "solutionEn": "Built a crowd simulation and a supermarket bystander scenario using C#, URP, OpenXR, OVR Lip Sync, NavMesh and Animation Rigging. Ran ANCOVA and paired t-tests in Python.",
+        "outcomeIt": "Tesi discussa con 18/20 (voto finale Master 17/20) e presentata a #CyPsy29 a Porto.",
+        "outcomeEn": "Dissertation graded 18/20 (overall Master grade 17/20) and presented at #CyPsy29 in Porto.",
+        "agentStoryIt": "Ho sviluppato due esperienze VR per Meta Quest 3 e analizzato uno studio sul Virtual Embodiment con 32 partecipanti.",
+        "agentStoryEn": "I built two Meta Quest 3 VR experiences and analyzed a 32-participant study on virtual embodiment.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "assets/images/ribali_agent_poster.jpg",
+        "agentMediaUrl": "assets/gif/ribali discussion2.gif",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "Unity 6",
+          "QuickVR",
+          "Meta Quest 3",
+          "C#",
+          "Python",
+          "OpenXR"
+        ]
+      },
+      {
+        "id": "ms_master_cyber",
+        "year": "2024 – 2026",
+        "categoryId": "education",
+        "theme": "amber",
+        "icon": "outdoor",
+        "titleIt": "Master Erasmus Mundus in Cyberspace, Behavior & Digital Therapy",
+        "titleEn": "Erasmus Mundus Master in Cyberspace, Behavior & Digital Therapy",
+        "organization": "Universidade Lusófona · Université Paris Cité · Universitat de Barcelona",
+        "locationIt": "Lisbona · Parigi · Barcellona",
+        "locationEn": "Lisbon · Paris · Barcelona",
+        "summaryIt": "Laurea magistrale congiunta europea tra tre università focalizzata su interazione uomo-macchina, cyberpsicologia e tecnologie digitali.",
+        "summaryEn": "European Joint Master Degree across three universities focused on human-computer interaction, cyberpsychology and digital technologies.",
+        "contextIt": "Percorso internazionale multidisciplinare che unisce informatica, UX, analisi dati sensibili e applicazioni immersive.",
+        "contextEn": "Multidisciplinary international track combining computer science, UX, sensitive data analysis and immersive applications.",
+        "solutionIt": "Completamento di corsi, progetti di gruppo e tesi finale in VR con votazione finale 17/20 (18/20 sulla tesi).",
+        "solutionEn": "Completed coursework, collaborative projects and the final VR dissertation with a 17/20 final grade (18/20 on the thesis).",
+        "outcomeIt": "Diploma Supplement rilasciato ad agosto 2026.",
+        "outcomeEn": "Diploma Supplement issued in August 2026.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "Erasmus Mundus",
+          "HCI",
+          "UX",
+          "VR",
+          "Data Analysis"
+        ]
+      },
+      {
+        "id": "ms_3tech",
+        "year": "2023 – 2024",
+        "categoryId": "software",
+        "theme": "teal",
+        "icon": "code",
+        "titleIt": "Software Developer — Migrazione Backend Python",
+        "titleEn": "Software Developer — Python Backend Migration",
+        "organization": "3TECH (settore cybersecurity)",
+        "locationIt": "Italia",
+        "locationEn": "Italy",
+        "summaryIt": "Modernizzazione di un'applicazione backend legacy da Java e C# a Python per un'azienda di cybersecurity.",
+        "summaryEn": "Modernization of a legacy backend application from Java and C# to Python for a cybersecurity company.",
+        "contextIt": "Un software esistente sviluppato in Java risultava difficile da mantenere e poco ergonomico per l'uso quotidiano.",
+        "contextEn": "An existing Java program had become difficult to maintain and lacked smooth usability for daily operations.",
+        "solutionIt": "Riscrittura e migrazione dei moduli chiave verso Python con miglioramenti mirati alla user experience e alla manutenibilità.",
+        "solutionEn": "Rebuilt and migrated core modules to Python while introducing targeted user experience and maintainability improvements.",
+        "outcomeIt": "Applicazione riportata in piena efficienza operativa e più semplice da evolvere nel tempo.",
+        "outcomeEn": "Brought the legacy system back to full operational efficiency with a cleaner, easier-to-maintain codebase.",
+        "agentStoryIt": "Ho migrato un backend legacy da Java e C# a Python, migliorandone usabilità, manutenibilità ed efficienza.",
+        "agentStoryEn": "I migrated a legacy backend from Java and C# to Python, improving its usability, maintainability, and operational efficiency.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "LogsAdminApp_agent.jpg",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "Python",
+          "Java",
+          "C#",
+          "Cybersecurity",
+          "UX"
+        ]
+      },
+      {
+        "id": "ms_astoria",
+        "year": "2026",
+        "categoryId": "community",
+        "theme": "amber",
+        "icon": "outdoor",
+        "titleIt": "Hotel Astoria — Gestione Digitale & Riposizionamento",
+        "titleEn": "Hotel Astoria — Digital Strategy & Repositioning",
+        "organization": "Hotel Astoria",
+        "locationIt": "Pineto, Abruzzo",
+        "locationEn": "Pineto, Abruzzo",
+        "summaryIt": "Esperienza in reception e percorso di riposizionamento digitale della struttura familiare verso il formato Adults Only (16+) per la stagione 2027.",
+        "summaryEn": "Front-desk operations and digital repositioning of the family beachfront hotel toward an Adults Only (16+) concept for the 2027 season.",
+        "contextIt": "Necessità di rafforzare le prenotazioni dirette, la presenza online e l'efficienza gestionale di un hotel stagionale da 30 camere.",
+        "contextEn": "Need to strengthen direct bookings, online visibility and operational workflows for a 30-room seasonal hotel.",
+        "solutionIt": "Aggiornamento sito web, Google Business Profile, automazioni WhatsApp Business e analisi dati locali nel rispetto del GDPR.",
+        "solutionEn": "Updated website, Google Business Profile, WhatsApp Business automation and privacy-first local data analysis.",
+        "outcomeIt": "Struttura pronta al lancio della stagione 2027 con processi digitali snelli.",
+        "outcomeEn": "Hotel prepared for the 2027 season launch with streamlined digital operations.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "Digital Marketing",
+          "Analytics",
+          "GDPR",
+          "Hospitality"
+        ]
+      },
+      {
+        "id": "ms_bachelor",
+        "year": "2020 – 2023",
+        "categoryId": "education",
+        "theme": "sky",
+        "icon": "code",
+        "titleIt": "Laurea Triennale in Ingegneria Informatica e dell'Automazione",
+        "titleEn": "Bachelor's Degree in Computer Science and Automation",
+        "organization": "Università Politecnica delle Marche",
+        "locationIt": "Ancona, Italia",
+        "locationEn": "Ancona, Italy",
+        "summaryIt": "Basi solide in informatica, automazione e algoritmi, con tesi sul monitoraggio di siti industriali tramite Deep Learning.",
+        "summaryEn": "Core foundations in computer science, automation and algorithms, with a thesis on industrial site monitoring using Deep Learning.",
+        "contextIt": "Applicazione di modelli di visione artificiale a contesti industriali reali.",
+        "contextEn": "Applying computer vision models to real-world industrial monitoring scenarios.",
+        "solutionIt": "Sviluppo di un framework basato su algoritmi di Deep Learning per il rilevamento e il monitoraggio automatico.",
+        "solutionEn": "Built a Deep Learning framework for automated detection and monitoring of industrial sites.",
+        "outcomeIt": "Laurea conseguita nel 2023.",
+        "outcomeEn": "Graduated in 2023.",
+        "agentStoryIt": "Ho costruito solide basi in informatica e automazione, applicando il deep learning al monitoraggio industriale nella mia tesi.",
+        "agentStoryEn": "I built a strong foundation in computer science and automation, applying deep learning to industrial-site monitoring in my thesis.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "tesi triennale.png",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "Deep Learning",
+          "Python",
+          "Automation",
+          "Computer Science"
+        ]
+      },
+      {
+        "id": "ms_wip",
+        "year": "2023",
+        "categoryId": "software",
+        "theme": "teal",
+        "icon": "code",
+        "titleIt": "WIP — Work is Progress",
+        "titleEn": "WIP — Work is Progress",
+        "organization": "Progetto personale",
+        "locationIt": "Android",
+        "locationEn": "Android",
+        "summaryIt": "Applicazione mobile Android di produttività caratterizzata da uno stile grafico in pixel-art.",
+        "summaryEn": "Android productivity mobile application featuring pixel-art graphics.",
+        "contextIt": "Creare uno strumento personale per tracciare attività e progressi con un'identità visiva immediata.",
+        "contextEn": "Building a personal productivity tool to track tasks and progress with a distinct visual identity.",
+        "solutionIt": "Sviluppo dell'app mobile con interfaccia essenziale e asset grafici pixel-art.",
+        "solutionEn": "Developed the mobile app with a clean interface and custom pixel-art assets.",
+        "outcomeIt": "App completata come laboratorio pratico di product design mobile.",
+        "outcomeEn": "Completed as a hands-on mobile product design project.",
+        "noteIt": "",
+        "noteEn": "",
+        "mediaUrl": "",
+        "mediaPosX": 50,
+        "mediaPosY": 50,
+        "pdfUrl": "",
+        "liveUrl": "",
+        "githubUrl": "",
+        "tags": [
+          "Android",
+          "Mobile",
+          "Pixel Art",
+          "UX"
+        ]
+      }
+    ],
+    "agentGuide": {
+      "milestoneIds": ["ms_bachelor", "ms_3tech", "ms_eventlab", "ms_aislab"]
+    },
+    "pathways": [
+      {
+        "period": "2026",
+        "countryIt": "Svizzera",
+        "countryEn": "Switzerland",
+        "focusIt": "XR & Intelligent Agents",
+        "focusEn": "XR & Intelligent Agents",
+        "descIt": "Tirocinio di 5 mesi presso AISLab applicando sistemi multi-agente a scenari healthcare in XR.",
+        "descEn": "Five-month internship at AISLab applying multi-agent systems to healthcare XR scenarios."
+      },
+      {
+        "period": "2025 – 2026",
+        "countryIt": "Barcellona, Spagna",
+        "countryEn": "Barcelona, Spain",
+        "focusIt": "VR & Research Internship",
+        "focusEn": "VR & Research Internship",
+        "descIt": "Tirocinio presso EventLab (Universitat de Barcelona) con Unity 6, QuickVR e Meta Quest 3.",
+        "descEn": "Internship at EventLab (Universitat de Barcelona) using Unity 6, QuickVR and Meta Quest 3."
+      },
+      {
+        "period": "2024 – 2025",
+        "countryIt": "Lisbona & Parigi",
+        "countryEn": "Lisbon & Paris",
+        "focusIt": "Erasmus Mundus Joint Master",
+        "focusEn": "Erasmus Mundus Joint Master",
+        "descIt": "Primi semestri della laurea magistrale tra Universidade Lusófona e Université Paris Cité.",
+        "descEn": "First semesters of the Joint Master between Universidade Lusófona and Université Paris Cité."
+      },
+      {
+        "period": "2020 – 2023",
+        "countryIt": "Ancona, Italia",
+        "countryEn": "Ancona, Italy",
+        "focusIt": "Ingegneria Informatica",
+        "focusEn": "Computer Science Engineering",
+        "descIt": "Laurea triennale presso l'Università Politecnica delle Marche con tesi in Deep Learning.",
+        "descEn": "Bachelor's degree at Polytechnic University of Marche with a Deep Learning thesis."
+      }
+    ],
+    "languages": [
+      {
+        "code": "it",
+        "nameIt": "Italiano",
+        "nameEn": "Italian",
+        "levelIt": "Madrelingua",
+        "levelEn": "Native",
+        "badgeColor": "bg-emerald-50 text-emerald-800 border-emerald-200",
+        "detailIt": "Lingua madre e insegnamento privato online a studenti internazionali.",
+        "detailEn": "Native speaker and private online tutor for international students."
+      },
+      {
+        "code": "en",
+        "nameIt": "Inglese",
+        "nameEn": "English",
+        "levelIt": "B2 Upper Intermediate",
+        "levelEn": "B2 Upper Intermediate",
+        "badgeColor": "bg-sky-50 text-sky-800 border-sky-200",
+        "detailIt": "Utilizzato quotidianamente in ambito tecnico, accademico e lavorativo.",
+        "detailEn": "Used daily in technical, academic and professional contexts."
+      },
+      {
+        "code": "es",
+        "nameIt": "Spagnolo",
+        "nameEn": "Spanish",
+        "levelIt": "B2",
+        "levelEn": "B2",
+        "badgeColor": "bg-amber-50 text-amber-800 border-amber-200",
+        "detailIt": "Fluente nella comunicazione quotidiana e professionale.",
+        "detailEn": "Comfortable in daily and professional communication."
+      },
+      {
+        "code": "fr",
+        "nameIt": "Francese",
+        "nameEn": "French",
+        "levelIt": "Base",
+        "levelEn": "Basic",
+        "badgeColor": "bg-slate-100 text-slate-700 border-slate-200",
+        "detailIt": "Conoscenza di base maturata durante il semestre a Parigi.",
+        "detailEn": "Basic knowledge developed during the semester in Paris."
+      }
+    ],
+    "sports": [
+      {
+        "icon": "outdoor",
+        "titleIt": "Stand-Up Paddleboarding (SUP)",
+        "titleEn": "Stand-Up Paddleboarding (SUP)",
+        "roleIt": "Istruttore stagionale",
+        "roleEn": "Seasonal Instructor",
+        "descIt": "Attività sportiva in mare aperto e insegnamento stagionale lungo la costa abruzzese.",
+        "descEn": "Open-water practice and seasonal instruction along the Adriatic coast."
+      },
+      {
+        "icon": "outdoor",
+        "titleIt": "Biliardo",
+        "titleEn": "Billiards",
+        "roleIt": "Appassionato",
+        "roleEn": "Enthusiast",
+        "descIt": "Precisione, geometria e strategia applicate al gioco classico su tavolo in ardesia.",
+        "descEn": "Precision, geometry and strategy on classic slate tables."
+      }
+    ],
+    "volunteering": [
+      {
+        "id": "vol_esn_web",
+        "period": "2 anni",
+        "organization": "ESN Ancona",
+        "titleIt": "Webmaster & Volontario ESN",
+        "titleEn": "Webmaster & ESN Volunteer",
+        "descIt": "Gestione tecnica del sito web e supporto digitale per l'associazione studentesca Erasmus Student Network.",
+        "descEn": "Technical management of the website and digital support for the Erasmus Student Network student association.",
+        "imageUrl": ""
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    const LANG_STORAGE_KEY = "fc_portfolio_lang";
+    const DISC_STORAGE_KEY = "fc_analytics_disc_ack";
+
+    const NODE_THEMES = {
+      sky: {
+        circleBg: "bg-gradient-to-br from-sky-500 to-cerulean text-white",
+        halo: "bg-sky-400",
+        ring: "ring-sky-200",
+        pill: "bg-sky-50 text-sky-900 border-sky-200",
+        accentBar: "from-sky-400 via-cerulean to-sky-600",
+        btn: "bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-700 hover:to-sky-600 text-white"
+      },
+      amber: {
+        circleBg: "bg-gradient-to-br from-amber-400 to-orange-500 text-white",
+        halo: "bg-amber-400",
+        ring: "ring-amber-200",
+        pill: "bg-amber-50 text-amber-900 border-amber-200",
+        accentBar: "from-amber-400 to-orange-500",
+        btn: "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950"
+      },
+      teal: {
+        circleBg: "bg-gradient-to-br from-teal-500 to-emerald-600 text-white",
+        halo: "bg-teal-400",
+        ring: "ring-teal-200",
+        pill: "bg-teal-50 text-teal-900 border-teal-200",
+        accentBar: "from-teal-400 to-emerald-600",
+        btn: "bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white"
+      },
+      indigo: {
+        circleBg: "bg-gradient-to-br from-indigo-500 to-sky-600 text-white",
+        halo: "bg-indigo-400",
+        ring: "ring-indigo-200",
+        pill: "bg-indigo-50 text-indigo-900 border-indigo-200",
+        accentBar: "from-indigo-500 to-sky-600",
+        btn: "bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white"
+      }
+    };
+
+    const ICONS_SVG = {
+      code: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 18l6-6-6-6M8 6l-6 6 6 6"></path></svg>',
+      outdoor: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"></path></svg>'
+    };
+
+    const SPORT_ICONS = {
+      outdoor: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>'
+    };
+
+    const SVG_FLAGS = {
+      it: '<svg viewBox="0 0 3 2" class="w-full h-full block"><rect width="1" height="2" x="0" fill="#009246"></rect><rect width="1" height="2" x="1" fill="#ffffff"></rect><rect width="1" height="2" x="2" fill="#ce2b37"></rect></svg>',
+      en: '<svg viewBox="0 0 60 30" class="w-full h-full block"><rect width="60" height="30" fill="#012169"></rect><path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6"></path><path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10"></path><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"></path></svg>',
+      es: '<svg viewBox="0 0 3 2" class="w-full h-full block"><rect width="3" height="2" fill="#AA151B"></rect><rect width="3" height="1" y="0.5" fill="#F1BF00"></rect></svg>',
+      fr: '<svg viewBox="0 0 3 2" class="w-full h-full block"><rect width="1" height="2" x="0" fill="#0055A4"></rect><rect width="1" height="2" x="1" fill="#FFFFFF"></rect><rect width="1" height="2" x="2" fill="#EF4135"></rect></svg>'
+    };
+
+    const UI_STRINGS = {
+      it: {
+        nav: { agent: "Agent", percorso: "Percorso", progetti: "Progetti", profilo: "Profilo", contatti: "Contatti" },
+        writeMe: "Scrivimi",
+        percorsoBadge: "Dal presente alle origini",
+        percorsoTitle: "Esplora il mio percorso a ritroso.",
+        percorsoSub: "Parti dalle esperienze più recenti in VR, AI e software moderno e scendi tappa dopo tappa.",
+        guideLabel: "Guida Interattiva",
+        stepCounter: (cur, tot) => `Tappa ${cur} di ${tot}`,
+        prevStep: "Più recente",
+        nextStep: "Indietro nel tempo",
+        mapHeader: "Mappa delle Tappe",
+        mapHint: "Tocca un nodo per aprirlo",
+        mapStart: "Le basi su cui costruisco i prossimi progetti.",
+        mapSeeAll: "Vedi tutti",
+        stageLabel: (cur, tot) => `Tappa ${cur} / ${tot}`,
+        whatIBuilt: "Cosa ho costruito",
+        openCaseBtn: "Apri case study",
+        continueBackBtn: "Continua indietro",
+        exploreAllBtn: "Vedi tutti i progetti",
+        progettiKicker: "Progetti",
+        progettiHeading: "Lavori e progetti selezionati.",
+        progettiSub: "Filtra per categoria o apri i dettagli di ciascun progetto.",
+        detailsBtn: "Dettagli",
+        profBadge1: "Computer Science",
+        profBadge2: "AI & XR",
+        profTitle: "Profilo",
+        profDesc: "Ingegneria informatica, intelligenza artificiale, realtà virtuale/estesa e sviluppo web.",
+        profCv: "Scarica Curriculum Vitae (PDF)",
+        profBackPath: "Torna al percorso",
+        profSkills: "Competenze & Esperienze",
+        profEuKicker: "Percorsi",
+        profEuTitle: "Percorsi formativi e internazionali",
+        profEuDesc: "Formazione accademica ed esperienze internazionali.",
+        profLangKicker: "Lingue",
+        profLangTitle: "Lingue parlate",
+        profLangDesc: "Lingue di lavoro e studio.",
+        profSportKicker: "Sport",
+        profSportTitle: "Sport e attività",
+        profSportDesc: "Attività outdoor e tempo libero.",
+        profVolKicker: "Volontariato",
+        profVolTitle: "Volontariato e community",
+        profVolDesc: "Esperienze associative e progetti comunitari.",
+        contKicker: "Contatti",
+        contHeading: "Parliamo di un progetto.",
+        contDesc: "Scrivimi per collaborazioni, ruoli tecnici o progetti.",
+        contCv: "Scarica Curriculum Vitae (PDF)",
+        contFormTitle: "Invia un messaggio",
+        contFormBadge: "Diretto",
+        lblName: "Nome",
+        lblEmail: "Email",
+        lblSubject: "Oggetto",
+        lblBody: "Messaggio",
+        formHint: "Compila i campi per inviare il messaggio.",
+        btnSend: "Invia",
+        discTitle: "Privacy & Analytics",
+        discText: "Questo sito può utilizzare statistiche anonimizzate per migliorare l'esperienza.",
+        discBtn: "OK",
+        cmContext: "Contesto",
+        cmSolution: "Soluzione",
+        cmOutcome: "Risultato",
+        cmTags: "Tecnologie",
+        cmNotePrefix: "Nota:",
+        cmPdfBtn: "Documento",
+        cmLiveBtn: "Demo Live",
+        cmGitBtn: "GitHub",
+        copyright: (yr, name) => `© ${yr} ${name}. Tutti i diritti riservati.`
+      },
+      en: {
+        nav: { agent: "Agent", percorso: "Journey", progetti: "Projects", profilo: "Profile", contatti: "Contact" },
+        writeMe: "Write me",
+        percorsoBadge: "From present to roots",
+        percorsoTitle: "Explore my journey backwards.",
+        percorsoSub: "Start from recent experiences in VR, AI and modern software and step back through milestones.",
+        guideLabel: "Interactive Guide",
+        stepCounter: (cur, tot) => `Step ${cur} of ${tot}`,
+        prevStep: "More recent",
+        nextStep: "Back in time",
+        mapHeader: "Milestone Map",
+        mapHint: "Tap a node to open it",
+        mapStart: "Foundations behind upcoming projects.",
+        mapSeeAll: "See all",
+        stageLabel: (cur, tot) => `Step ${cur} / ${tot}`,
+        whatIBuilt: "What I built",
+        openCaseBtn: "Open case study",
+        continueBackBtn: "Continue back",
+        exploreAllBtn: "See all projects",
+        progettiKicker: "Projects",
+        progettiHeading: "Selected work and projects.",
+        progettiSub: "Filter by category or open full project details.",
+        detailsBtn: "Details",
+        profBadge1: "Computer Science",
+        profBadge2: "AI & XR",
+        profTitle: "Profile",
+        profDesc: "Computer science, artificial intelligence, virtual/extended reality and web engineering.",
+        profCv: "Download Curriculum Vitae (PDF)",
+        profBackPath: "Back to journey",
+        profSkills: "Skills & Experience",
+        profEuKicker: "Pathways",
+        profEuTitle: "Academic and international pathways",
+        profEuDesc: "Academic degrees and international experiences.",
+        profLangKicker: "Languages",
+        profLangTitle: "Spoken languages",
+        profLangDesc: "Working and study languages.",
+        profSportKicker: "Sports",
+        profSportTitle: "Sports and activities",
+        profSportDesc: "Outdoor activities and hobbies.",
+        profVolKicker: "Volunteering",
+        profVolTitle: "Volunteering and community",
+        profVolDesc: "Community and association work.",
+        contKicker: "Contact",
+        contHeading: "Let's talk about a project.",
+        contDesc: "Reach out for collaborations, engineering roles or projects.",
+        contCv: "Download Curriculum Vitae (PDF)",
+        contFormTitle: "Send a message",
+        contFormBadge: "Direct",
+        lblName: "Name",
+        lblEmail: "Email",
+        lblSubject: "Subject",
+        lblBody: "Message",
+        formHint: "Fill out the fields to send your message.",
+        btnSend: "Send",
+        discTitle: "Privacy & Analytics",
+        discText: "This site may use anonymized analytics to improve user experience.",
+        discBtn: "OK",
+        cmContext: "Context",
+        cmSolution: "Solution",
+        cmOutcome: "Outcome",
+        cmTags: "Technologies",
+        cmNotePrefix: "Note:",
+        cmPdfBtn: "Document",
+        cmLiveBtn: "Live Demo",
+        cmGitBtn: "GitHub",
+        copyright: (yr, name) => `© ${yr} ${name}. All rights reserved.`
+      }
+    };
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafeUrl(url) {
+      if (!url) return false;
+      const trimmed = String(url).trim();
+      if (!trimmed || trimmed === "#") return false;
+      return /^(https?:\/\/|data:image\/|\.\/|\/|[a-zA-Z0-9_-]+\.)/i.test(trimmed);
+    }
+
+    function clampPos(val) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return 50;
+      return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    function showToast(message) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    function readEmbeddedDomData() {
+      const scriptTag = document.getElementById("portfolio-state-data");
+      if (!scriptTag) {
+        return {
+          brand: { name: "Federico Colleluori", role: "Computer Science Engineer", email: "federicocolleluori@gmail.com" },
+          security: { authMode: "local_vault", salt: "fc_salt_v1" },
+          categories: [{ id: "all", it: "Tutti", en: "All" }],
+          milestones: [],
+          pathways: [],
+          languages: [],
+          sports: [],
+          volunteering: []
+        };
+      }
+      try {
+        const parsed = JSON.parse(scriptTag.textContent);
+        return {
+          brand: parsed.brand || { name: "Federico Colleluori", role: "Computer Science Engineer", email: "federicocolleluori@gmail.com" },
+          security: parsed.security || { authMode: "local_vault", salt: "fc_salt_v1" },
+          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [{ id: "all", it: "Tutti", en: "All" }],
+          milestones: Array.isArray(parsed.milestones) ? parsed.milestones : [],
+          pathways: Array.isArray(parsed.pathways) ? parsed.pathways : [],
+          languages: Array.isArray(parsed.languages) ? parsed.languages : [],
+          sports: Array.isArray(parsed.sports) ? parsed.sports : [],
+          volunteering: Array.isArray(parsed.volunteering) ? parsed.volunteering : []
+        };
+      } catch (e) {
+        return {
+          brand: { name: "Federico Colleluori", role: "Computer Science Engineer", email: "federicocolleluori@gmail.com" },
+          security: { authMode: "local_vault", salt: "fc_salt_v1" },
+          categories: [{ id: "all", it: "Tutti", en: "All" }],
+          milestones: [],
+          pathways: [],
+          languages: [],
+          sports: [],
+          volunteering: []
+        };
+      }
+    }
+
+    function writeEmbeddedDomData(dataObj) {
+      const scriptTag = document.getElementById("portfolio-state-data");
+      if (!scriptTag) return;
+      scriptTag.textContent = "\n  " + JSON.stringify(dataObj, null, 2).replace(/\n/g, "\n  ") + "\n  ";
+    }
+
+    function loadLang() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved === "en" || saved === "it") return saved;
+      } catch (e) {}
+      return "it";
+    }
+
+    let state = {
+      data: readEmbeddedDomData(),
+      lang: loadLang(),
+      activeView: "agent",
+      selectedStepIndex: 0,
+      activeCategoryId: "all",
+      adminUnlocked: false,
+      settingLocalKeyMode: false,
+      failedAttempts: 0,
+      lockoutUntil: 0,
+      tempLogoDataUrl: "",
+      tempMediaDataUrl: ""
+    };
+
+    function syncAndPersistState() {
+      writeEmbeddedDomData(state.data);
+      const ind = document.getElementById("admin-save-indicator");
+      if (ind) {
+        ind.classList.remove("hidden");
+        ind.textContent = "Salvato nel DOM";
+      }
+    }
+
+    function t() {
+      return UI_STRINGS[state.lang] || UI_STRINGS.it;
+    }
+
+    function pick(obj, baseKey) {
+      const suffix = state.lang === "en" ? "En" : "It";
+      return obj[`${baseKey}${suffix}`] || obj[`${baseKey}It`] || obj[baseKey] || "";
+    }
+
+    function switchView(viewId, updateHash = true, scrollToTop = true) {
+      const valid = ["agent", "percorso", "progetti", "profilo", "contatti"];
+      if (!valid.includes(viewId)) viewId = "agent";
+      state.activeView = viewId;
+
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("hidden", panel.id !== `view-${viewId}`);
+      });
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.getAttribute("data-nav") === viewId;
+        btn.className = active
+          ? "nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-white text-sky-700 shadow-xs border border-slate-200/80 hover:shadow-md hover:-translate-y-0.5"
+          : "nav-tab px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-slate-600 hover:bg-white hover:text-sky-700 hover:shadow-sm hover:-translate-y-0.5";
+        if (active) {
+          btn.setAttribute("data-active", "true");
+          btn.setAttribute("aria-current", "page");
+        } else {
+          btn.removeAttribute("data-active");
+          btn.removeAttribute("aria-current");
+        }
+      });
+
+      document.querySelectorAll(".nav-tab-mobile").forEach(btn => {
+        const active = btn.getAttribute("data-nav") === viewId;
+        btn.className = active
+          ? "nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-bold flex items-center justify-center transition cursor-pointer bg-sky-600 text-white shadow-xs hover:bg-sky-700 hover:-translate-y-0.5"
+          : "nav-tab-mobile min-h-[38px] rounded-xl text-[10px] font-semibold flex items-center justify-center transition cursor-pointer bg-white text-slate-700 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 hover:-translate-y-0.5";
+        if (active) {
+          btn.setAttribute("data-active", "true");
+          btn.setAttribute("aria-current", "page");
+        } else {
+          btn.removeAttribute("data-active");
+          btn.removeAttribute("aria-current");
+        }
+      });
+
+      if (updateHash && window.location.hash !== "#admin") {
+        window.history.replaceState(null, "", `#${viewId}`);
+      }
+      if (scrollToTop) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      window.dispatchEvent(new CustomEvent("portfolio:viewchange", { detail: { viewId } }));
+    }
+
+    function renderBrandAndContacts() {
+      const { brand } = state.data;
+      const s = t();
+
+      document.getElementById("brand-name-display").textContent = brand.name || "Federico Colleluori";
+      document.getElementById("brand-role-display").textContent = brand.role || "Computer Science Engineer";
+
+      const logoInner = document.getElementById("header-logo-inner");
+      const customLogo = brand.logoDataUrl || (isSafeUrl(brand.logoUrl) ? brand.logoUrl.trim() : "");
+      if (customLogo) {
+        logoInner.innerHTML = `<img src="${esc(customLogo)}" alt="${esc(brand.name)}" class="w-full h-full object-cover" />`;
+      } else {
+        logoInner.innerHTML = `
+          <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="32" height="32" rx="9" fill="url(#fc_grad_dyn)"></rect>
+            <path d="M13 26V14H20.5M13 20H18.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M27.5 16.5C26.5 15 25 14 23.3 14C20.5 14 18.5 16.5 18.5 20C18.5 23.5 20.5 26 23.3 26C25 26 26.5 25 27.5 23.5" stroke="#FEF3C7" stroke-width="2.5" stroke-linecap="round"></path>
+            <defs>
+              <linearGradient id="fc_grad_dyn" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0284C7"></stop>
+                <stop offset="0.65" stop-color="#0EA5E9"></stop>
+                <stop offset="1" stop-color="#F59E0B"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+        `;
+      }
+      const faviconEl = document.getElementById("site-favicon");
+      if (faviconEl && customLogo) {
+        faviconEl.setAttribute("href", customLogo);
+        if (customLogo.startsWith("data:image/svg+xml") || customLogo.endsWith(".svg")) {
+          faviconEl.setAttribute("type", "image/svg+xml");
+        } else if (customLogo.startsWith("data:image/png") || customLogo.endsWith(".png")) {
+          faviconEl.setAttribute("type", "image/png");
+        }
+      }
+
+      const cvHref = brand.cvUrl && brand.cvUrl !== "#contatti" ? brand.cvUrl : "#contatti";
+      const isExternalCv = cvHref !== "#contatti";
+      ["profile-cv-btn", "contact-view-cv-btn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute("href", cvHref);
+        if (isExternalCv) {
+          el.setAttribute("target", "_blank");
+          el.setAttribute("rel", "noopener noreferrer");
+          el.removeAttribute("data-nav");
+        } else {
+          el.removeAttribute("target");
+          el.setAttribute("data-nav", "contatti");
+        }
+      });
+
+      const details = document.getElementById("contact-view-details");
+      if (details) {
+        details.innerHTML = `
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 font-mono text-xs font-bold flex items-center justify-center shrink-0">@</span>
+            <div class="min-w-0">
+              <span class="block font-mono text-[11px] text-slate-400">Email</span>
+              <a href="mailto:${esc(brand.email)}" class="font-semibold text-slate-900 hover:text-sky-700 truncate block">${esc(brand.email)}</a>
+            </div>
+          </div>
+          ${isSafeUrl(brand.linkedinUrl) ? `
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 font-mono text-xs font-bold flex items-center justify-center shrink-0">IN</span>
+              <div class="min-w-0">
+                <span class="block font-mono text-[11px] text-slate-400">LinkedIn</span>
+                <a href="${esc(brand.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-sky-700 truncate block">${esc(brand.linkedinUrl)}</a>
+              </div>
+            </div>
+          ` : ""}
+          ${isSafeUrl(brand.githubUrl) ? `
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 font-mono text-xs font-bold flex items-center justify-center shrink-0">GH</span>
+              <div class="min-w-0">
+                <span class="block font-mono text-[11px] text-slate-400">GitHub</span>
+                <a href="${esc(brand.githubUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-sky-700 truncate block">${esc(brand.githubUrl)}</a>
+              </div>
+            </div>
+          ` : ""}
+        `;
+      }
+
+      document.getElementById("footer-copyright").textContent = s.copyright(new Date().getFullYear(), brand.name);
+      const footerLine = document.getElementById("footer-contacts-line");
+      if (footerLine) {
+        footerLine.innerHTML = `
+          <a href="mailto:${esc(brand.email)}" class="hover:text-sky-700">${esc(brand.email)}</a>
+          ${isSafeUrl(brand.linkedinUrl) ? `<span>&bull;</span><a href="${esc(brand.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700">LinkedIn</a>` : ""}
+          ${isSafeUrl(brand.githubUrl) ? `<span>&bull;</span><a href="${esc(brand.githubUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700">GitHub</a>` : ""}
+        `;
+      }
+    }
+
+    function getCategoryLabel(catId) {
+      const found = state.data.categories.find(c => c.id === catId);
+      if (!found) return catId || "";
+      return state.lang === "en" ? found.en : found.it;
+    }
+
+    function renderWindingPath() {
+      const container = document.getElementById("winding-path-container");
+      const milestones = state.data.milestones;
+      const total = milestones.length;
+      const s = t();
+
+      if (state.selectedStepIndex >= total) {
+        state.selectedStepIndex = Math.max(0, total - 1);
+      }
+
+      const currentNum = total > 0 ? state.selectedStepIndex + 1 : 0;
+      document.getElementById("journey-step-counter").textContent = s.stepCounter(currentNum, total);
+      const pct = total > 0 ? Math.round((currentNum / total) * 100) : 0;
+      document.getElementById("journey-progress-fill").style.width = `${pct}%`;
+
+      document.getElementById("btn-prev-step").disabled = state.selectedStepIndex <= 0;
+      document.getElementById("btn-next-step").disabled = state.selectedStepIndex >= total - 1;
+
+      const offsets = [
+        "justify-center",
+        "sm:justify-start sm:pl-10 justify-start pl-3",
+        "justify-center",
+        "sm:justify-end sm:pr-10 justify-end pr-3"
+      ];
+
+      container.innerHTML = milestones.map((m, idx) => {
+        const isSelected = idx === state.selectedStepIndex;
+        const theme = NODE_THEMES[m.theme] || NODE_THEMES.sky;
+        const offsetClass = offsets[idx % offsets.length];
+        const iconSvg = ICONS_SVG[m.icon] || ICONS_SVG.code;
+        const loc = pick(m, "location");
+        const title = pick(m, "title");
+
+        return `
+          <div class="relative flex items-center ${offsetClass}">
+            ${idx < total - 1 ? `
+              <div aria-hidden="true" class="hidden sm:block absolute left-1/2 top-16 -bottom-7 w-1 -translate-x-1/2 border-l-2 border-dashed border-slate-300 z-0"></div>
+            ` : ""}
+            <button type="button" data-select-step="${idx}"
+              class="path-node relative z-10 flex items-center gap-3.5 p-2.5 pr-4 rounded-full border-2 transition cursor-pointer text-left max-w-full ${
+                isSelected
+                  ? `bg-white border-slate-900 shadow-lg ring-4 ${theme.ring}`
+                  : "bg-white/90 border-slate-200/90 hover:border-slate-300 shadow-sm"
+              }">
+              <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full ${theme.circleBg} shadow-node3d flex items-center justify-center shrink-0">
+                ${isSelected ? `<span class="active-node-halo absolute inset-0 rounded-full ${theme.halo} -z-10"></span>` : ""}
+                ${iconSvg}
+                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-slate-900 text-white font-mono text-[10px] font-bold flex items-center justify-center border-2 border-white">${idx + 1}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full border ${theme.pill}">${esc(m.year)}</span>
+                  ${loc ? `<span class="font-mono text-[10px] text-slate-400 truncate hidden sm:inline">${esc(loc)}</span>` : ""}
+                </div>
+                <div class="font-bold text-xs sm:text-sm text-slate-900 truncate mt-1 max-w-[190px] sm:max-w-[230px]">${esc(title)}</div>
+              </div>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-select-step]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedStepIndex = Number(btn.getAttribute("data-select-step"));
+          renderWindingPath();
+          renderActiveStageSpotlight();
+          if (window.innerWidth < 1024) {
+            const spot = document.getElementById("active-stage-spotlight");
+            if (spot) spot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+    }
+
+    function renderActiveStageSpotlight() {
+      const container = document.getElementById("active-stage-spotlight");
+      const milestones = state.data.milestones;
+      const idx = state.selectedStepIndex;
+      const m = milestones[idx];
+      if (!m) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const s = t();
+      const theme = NODE_THEMES[m.theme] || NODE_THEMES.sky;
+      const hasNext = idx < milestones.length - 1;
+      const mediaSrc = isSafeUrl(m.mediaUrl) ? m.mediaUrl.trim() : "";
+      const posX = clampPos(m.mediaPosX);
+      const posY = clampPos(m.mediaPosY);
+
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden shadow-soft">
+          <div class="h-2 w-full bg-gradient-to-r ${theme.accentBar}"></div>
+          <div class="p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold border ${theme.pill}">${esc(m.year)}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700 font-medium">${esc(getCategoryLabel(m.categoryId))}</span>
+              </div>
+              <span class="font-mono text-xs text-slate-400">${esc(s.stageLabel(idx + 1, milestones.length))}</span>
+            </div>
+            <div>
+              <h2 class="font-serif text-3xl sm:text-4xl text-slate-900 leading-tight">${esc(pick(m, "title"))}</h2>
+              <p class="font-mono text-xs text-sky-700 font-medium mt-1.5">${esc(m.organization)}</p>
+            </div>
+            ${mediaSrc ? `
+              <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 h-56">
+                <img src="${esc(mediaSrc)}" alt="${esc(pick(m, "title"))}" style="object-position: ${posX}% ${posY}%;" class="w-full h-full object-cover" />
+              </div>
+            ` : ""}
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${esc(pick(m, "summary"))}</p>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs sm:text-sm">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400 font-bold block">${esc(s.whatIBuilt)}</span>
+                <span class="text-slate-700 leading-relaxed">${esc(pick(m, "solution"))}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${(m.tags || []).map(tag => `<span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 text-slate-700 border border-slate-200/70">${esc(tag)}</span>`).join("")}
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" data-open-case="${esc(m.id)}" class="min-h-[42px] px-4 py-2 rounded-full text-xs font-mono font-bold border border-slate-300 bg-white text-slate-800 hover:border-sky-500 hover:text-sky-700 transition cursor-pointer">${esc(s.openCaseBtn)}</button>
+              ${hasNext ? `
+                <button type="button" id="spotlight-next-btn" class="min-h-[42px] px-5 py-2 rounded-full text-xs font-mono font-bold ${theme.btn} shadow-sm transition cursor-pointer">${esc(s.continueBackBtn)} &darr;</button>
+              ` : `
+                <button type="button" data-nav="progetti" class="min-h-[42px] px-5 py-2 rounded-full text-xs font-mono font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">${esc(s.exploreAllBtn)} &rarr;</button>
+              `}
+            </div>
+            ${state.adminUnlocked ? `
+              <div class="pt-3 border-t border-amber-200 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" data-edit-ms="${esc(m.id)}" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-mono font-semibold cursor-pointer">Modifica questa tappa</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+
+      const nextBtn = document.getElementById("spotlight-next-btn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          if (state.selectedStepIndex < state.data.milestones.length - 1) {
+            state.selectedStepIndex += 1;
+            renderWindingPath();
+            renderActiveStageSpotlight();
+          }
+        });
+      }
+
+      container.querySelectorAll("[data-open-case]").forEach(btn => {
+        btn.addEventListener("click", () => openCaseModal(btn.getAttribute("data-open-case")));
+      });
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById("project-filters");
+      container.innerHTML = state.data.categories.map(cat => {
+        const active = state.activeCategoryId === cat.id;
+        const count = cat.id === "all"
+          ? state.data.milestones.length
+          : state.data.milestones.filter(m => m.categoryId === cat.id).length;
+        const label = state.lang === "en" ? cat.en : cat.it;
+        return `
+          <button type="button" data-cat-id="${esc(cat.id)}"
+            class="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-mono whitespace-nowrap border transition cursor-pointer ${
+              active
+                ? "bg-gradient-to-r from-sky-600 to-sky-500 text-white border-sky-600 font-bold shadow-sm"
+                : "bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-slate-900"
+            }">${esc(label)} (${count})</button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-cat-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCategoryId = btn.getAttribute("data-cat-id");
+          renderCategoryFilters();
+          renderProjectsGrid();
+        });
+      });
+    }
+
+    function renderProjectsGrid() {
+      const grid = document.getElementById("projects-grid");
+      const s = t();
+      const items = state.activeCategoryId === "all"
+        ? state.data.milestones
+        : state.data.milestones.filter(m => m.categoryId === state.activeCategoryId);
+
+      grid.innerHTML = items.map(m => {
+        const theme = NODE_THEMES[m.theme] || NODE_THEMES.sky;
+        const mediaSrc = isSafeUrl(m.mediaUrl) ? m.mediaUrl.trim() : "";
+        const posX = clampPos(m.mediaPosX);
+        const posY = clampPos(m.mediaPosY);
+
+        return `
+          <article class="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-soft flex flex-col justify-between transition hover:-translate-y-0.5 hover:border-sky-300">
+            <div class="h-1.5 w-full bg-gradient-to-r ${theme.accentBar}"></div>
+            <div class="p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold border ${theme.pill}">${esc(getCategoryLabel(m.categoryId))}</span>
+                <span class="font-mono text-xs text-slate-500">${esc(m.year)}</span>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl sm:text-3xl text-slate-900 leading-snug">${esc(pick(m, "title"))}</h3>
+                <p class="font-mono text-xs text-slate-500 mt-1">${esc(m.organization)}</p>
+              </div>
+              ${mediaSrc ? `
+                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 h-44">
+                  <img src="${esc(mediaSrc)}" alt="${esc(pick(m, "title"))}" style="object-position: ${posX}% ${posY}%;" class="w-full h-full object-cover" />
+                </div>
+              ` : ""}
+              <p class="text-sm text-slate-600 leading-relaxed">${esc(pick(m, "summary"))}</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${(m.tags || []).map(tag => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 text-slate-700">${esc(tag)}</span>`).join("")}
+              </div>
+            </div>
+            <div class="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+              <button type="button" data-open-case="${esc(m.id)}" class="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-mono font-bold text-sky-700 hover:text-sky-900 transition cursor-pointer"><span>${esc(s.detailsBtn)} &rarr;</span></button>
+              ${state.adminUnlocked ? `
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-move-up="${esc(m.id)}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-mono text-slate-700 cursor-pointer" title="Sposta su">&uarr;</button>
+                  <button type="button" data-move-down="${esc(m.id)}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-mono text-slate-700 cursor-pointer" title="Sposta giù">&darr;</button>
+                  <button type="button" data-edit-ms="${esc(m.id)}" class="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-mono font-semibold cursor-pointer">Modifica</button>
+                  <button type="button" data-del-ms="${esc(m.id)}" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-mono font-semibold cursor-pointer">Elimina</button>
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-case]").forEach(btn => {
+        btn.addEventListener("click", () => openCaseModal(btn.getAttribute("data-open-case")));
+      });
+    }
+
+    function renderPathways() {
+      const grid = document.getElementById("pathways-grid");
+      grid.innerHTML = state.data.pathways.map((p, i) => {
+        const isAmber = i % 2 === 1;
+        return `
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-bold ${isAmber ? "text-amber-800" : "text-sky-700"}">${esc(p.period)}</span>
+                <span class="w-2.5 h-2.5 rounded-full ${isAmber ? "bg-amber-500" : "bg-sky-500"}"></span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900">${esc(pick(p, "country"))}</h4>
+              <p class="font-mono text-xs text-slate-500 mt-0.5">${esc(pick(p, "focus"))}</p>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(pick(p, "desc"))}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLanguagesGrid() {
+      const grid = document.getElementById("languages-grid");
+      grid.innerHTML = state.data.languages.map(lang => {
+        const flagSvg = SVG_FLAGS[lang.code] || "";
+        return `
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-8 h-6 rounded-md overflow-hidden border border-slate-200 shadow-xs shrink-0">${flagSvg}</div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${esc(lang.badgeColor || "")}">${esc(pick(lang, "level"))}</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900">${esc(pick(lang, "name"))}</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(pick(lang, "detail"))}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSportsGrid() {
+      const grid = document.getElementById("sports-grid");
+      grid.innerHTML = state.data.sports.map((sp, idx) => {
+        const iconSvg = SPORT_ICONS[sp.icon] || SPORT_ICONS.outdoor;
+        const isAmber = idx === 0;
+        return `
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl ${isAmber ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-sky-100 text-sky-800 border-sky-200"} border flex items-center justify-center">${iconSvg}</div>
+                <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">${esc(pick(sp, "role"))}</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900">${esc(pick(sp, "title"))}</h4>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(pick(sp, "desc"))}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderVolunteeringGrid() {
+      const grid = document.getElementById("volunteering-grid");
+      grid.innerHTML = state.data.volunteering.map(vol => {
+        const imgSrc = isSafeUrl(vol.imageUrl) ? vol.imageUrl.trim() : "";
+        return `
+          <article class="rounded-3xl bg-slate-50 border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+            ${imgSrc ? `
+              <div class="h-44 w-full bg-slate-200 overflow-hidden border-b border-slate-200">
+                <img src="${esc(imgSrc)}" alt="${esc(pick(vol, "title"))}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
+              </div>
+            ` : ""}
+            <div class="p-5 sm:p-6 space-y-2.5 flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">${esc(vol.period)}</span>
+                <span class="font-mono text-xs text-slate-500 font-medium">${esc(vol.organization)}</span>
+              </div>
+              <h4 class="font-bold text-base sm:text-lg text-slate-900 leading-snug">${esc(pick(vol, "title"))}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${esc(pick(vol, "desc"))}</p>
+            </div>
+            ${state.adminUnlocked ? `
+              <div class="px-5 py-3 border-t border-slate-200 bg-white flex items-center justify-end gap-2">
+                <button type="button" data-edit-vol="${esc(vol.id)}" class="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-mono font-semibold cursor-pointer">Modifica / Foto URL</button>
+                <button type="button" data-del-vol="${esc(vol.id)}" class="px-3 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-mono font-semibold cursor-pointer">Elimina</button>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateAnalyticsDisclaimerVisibility() {
+      const banner = document.getElementById("analytics-disclaimer-banner");
+      const showEnabled = Boolean(state.data.brand.showAnalyticsDisclaimer);
+      let dismissed = false;
+      try {
+        dismissed = localStorage.getItem(DISC_STORAGE_KEY) === "1";
+      } catch (e) {}
+
+      if (showEnabled && !dismissed) {
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const gaId = (state.data.brand.analyticsConfig || "").trim();
+      if (/^G-[A-Z0-9]+$/i.test(gaId) && !document.getElementById("ga-dynamic-script")) {
+        const s1 = document.createElement("script");
+        s1.id = "ga-dynamic-script";
+        s1.async = true;
+        s1.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+        document.head.appendChild(s1);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        gtag("js", new Date());
+        gtag("config", gaId, { anonymize_ip: true });
+      }
+    }
+
+    function openCaseModal(id) {
+      const m = state.data.milestones.find(x => x.id === id);
+      if (!m) return;
+      const s = t();
+      const theme = NODE_THEMES[m.theme] || NODE_THEMES.sky;
+      const posX = clampPos(m.mediaPosX);
+      const posY = clampPos(m.mediaPosY);
+
+      document.getElementById("cm-badges").innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${theme.pill}">${esc(getCategoryLabel(m.categoryId))}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-slate-100 text-slate-700">${esc(m.year)}</span>
+      `;
+      document.getElementById("cm-title").textContent = pick(m, "title");
+      document.getElementById("cm-org").textContent = m.organization || "";
+      document.getElementById("cm-context").textContent = pick(m, "context");
+      document.getElementById("cm-solution").textContent = pick(m, "solution");
+      document.getElementById("cm-outcome").textContent = pick(m, "outcome");
+
+      const mediaBox = document.getElementById("cm-media-box");
+      if (isSafeUrl(m.mediaUrl)) {
+        mediaBox.classList.remove("hidden");
+        mediaBox.innerHTML = `<img src="${esc(m.mediaUrl.trim())}" alt="${esc(pick(m, "title"))}" style="object-position: ${posX}% ${posY}%;" class="w-full h-full object-cover" />`;
+      } else {
+        mediaBox.classList.add("hidden");
+        mediaBox.innerHTML = "";
+      }
+
+      document.getElementById("cm-tags").innerHTML = (m.tags || []).map(tag => `<span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 text-slate-700 border border-slate-200">${esc(tag)}</span>`).join("");
+
+      const noteText = pick(m, "note");
+      const noteBox = document.getElementById("cm-note-box");
+      if (noteText) {
+        noteBox.classList.remove("hidden");
+        noteBox.innerHTML = `<strong class="font-mono uppercase text-slate-800">${esc(s.cmNotePrefix)}</strong> <span>${esc(noteText)}</span>`;
+      } else {
+        noteBox.classList.add("hidden");
+      }
+
+      const actions = [];
+      if (isSafeUrl(m.pdfUrl)) {
+        actions.push(`<a href="${esc(m.pdfUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-mono font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition"><span>${esc(s.cmPdfBtn)}</span></a>`);
+      }
+      if (isSafeUrl(m.liveUrl)) {
+        actions.push(`<a href="${esc(m.liveUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-mono font-bold bg-sky-600 text-white hover:bg-sky-700 transition"><span>${esc(s.cmLiveBtn)}</span></a>`);
+      }
+      if (isSafeUrl(m.githubUrl)) {
+        actions.push(`<a href="${esc(m.githubUrl.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-mono font-bold bg-slate-900 text-white hover:bg-slate-800 transition"><span>${esc(s.cmGitBtn)}</span></a>`);
+      }
+      document.getElementById("cm-actions").innerHTML = actions.join("");
+      document.getElementById("case-modal").classList.remove("hidden");
+    }
+
+    function closeCaseModal() {
+      document.getElementById("case-modal").classList.add("hidden");
+    }
+
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("msg-name").value.trim();
+      const email = document.getElementById("msg-email").value.trim();
+      const subject = document.getElementById("msg-subject").value.trim() || "Contatto dal Portfolio";
+      const body = document.getElementById("msg-body").value.trim();
+      const statusEl = document.getElementById("form-status-text");
+      const endpoint = (state.data.brand.formspreeUrl || "").trim();
+
+      if (isSafeUrl(endpoint) && endpoint.startsWith("http")) {
+        try {
+          statusEl.textContent = "Invio in corso...";
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ name, email, subject, message: body })
+          });
+          if (res.ok) {
+            statusEl.textContent = "Messaggio inviato correttamente!";
+            e.target.reset();
+            showToast("Messaggio inviato!");
+            return;
+          }
+        } catch (err) {}
+      }
+
+      const recipient = state.data.brand.email || "federicocolleluori@gmail.com";
+      const fullBody = `Nome: ${name}\nEmail: ${email}\n\n${body}`;
+      window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`;
+      statusEl.textContent = "Apertura client email precompilato...";
+    }
+
+    function applyStaticTranslations() {
+      const s = t();
+      document.getElementById("nav-desk-agent").textContent = s.nav.agent;
+      document.getElementById("nav-desk-percorso").textContent = s.nav.percorso;
+      document.getElementById("nav-desk-progetti").textContent = s.nav.progetti;
+      document.getElementById("nav-desk-profilo").textContent = s.nav.profilo;
+      document.getElementById("nav-desk-contatti").textContent = s.nav.contatti;
+      document.getElementById("nav-mob-agent").textContent = s.nav.agent;
+      document.getElementById("nav-mob-percorso").textContent = s.nav.percorso;
+      document.getElementById("nav-mob-progetti").textContent = s.nav.progetti;
+      document.getElementById("nav-mob-profilo").textContent = s.nav.profilo;
+      document.getElementById("nav-mob-contatti").textContent = s.nav.contatti;
+      document.getElementById("header-write-btn").querySelector("span").textContent = s.writeMe;
+
+      document.getElementById("lang-current-code").textContent = state.lang.toUpperCase();
+      document.getElementById("lang-current-flag").innerHTML = SVG_FLAGS[state.lang];
+      document.getElementById("flag-opt-it").innerHTML = SVG_FLAGS.it;
+      document.getElementById("flag-opt-en").innerHTML = SVG_FLAGS.en;
+      document.getElementById("check-lang-it").classList.toggle("hidden", state.lang !== "it");
+      document.getElementById("check-lang-en").classList.toggle("hidden", state.lang !== "en");
+
+      document.getElementById("percorso-badge").textContent = s.percorsoBadge;
+      document.getElementById("percorso-title").textContent = s.percorsoTitle;
+      document.getElementById("percorso-subtitle").textContent = s.percorsoSub;
+      document.getElementById("guide-label").textContent = s.guideLabel;
+      document.getElementById("btn-prev-step").querySelector("span").textContent = s.prevStep;
+      document.getElementById("btn-next-step").querySelector("span").textContent = s.nextStep;
+      document.getElementById("map-header-title").textContent = s.mapHeader;
+      document.getElementById("map-header-hint").textContent = s.mapHint;
+      document.getElementById("map-start-note").textContent = s.mapStart;
+      document.getElementById("map-see-all-btn").textContent = s.mapSeeAll;
+
+      document.getElementById("progetti-kicker").textContent = s.progettiKicker;
+      document.getElementById("progetti-heading").textContent = s.progettiHeading;
+      document.getElementById("progetti-subtitle").textContent = s.progettiSub;
+
+      document.getElementById("prof-badge-1").textContent = s.profBadge1;
+      document.getElementById("prof-badge-2").textContent = s.profBadge2;
+      document.getElementById("prof-main-title").textContent = s.profTitle;
+      document.getElementById("prof-main-desc").textContent = s.profDesc;
+      document.getElementById("prof-cv-label").textContent = s.profCv;
+      document.getElementById("prof-back-path-btn").querySelector("span").textContent = s.profBackPath;
+      document.getElementById("prof-skills-header").textContent = s.profSkills;
+      document.getElementById("prof-eu-kicker").textContent = s.profEuKicker;
+      document.getElementById("prof-eu-title").textContent = s.profEuTitle;
+      document.getElementById("prof-eu-desc").textContent = s.profEuDesc;
+      document.getElementById("prof-lang-kicker").textContent = s.profLangKicker;
+      document.getElementById("prof-lang-title").textContent = s.profLangTitle;
+      document.getElementById("prof-lang-desc").textContent = s.profLangDesc;
+      document.getElementById("prof-sport-kicker").textContent = s.profSportKicker;
+      document.getElementById("prof-sport-title").textContent = s.profSportTitle;
+      document.getElementById("prof-sport-desc").textContent = s.profSportDesc;
+      document.getElementById("prof-vol-kicker").textContent = s.profVolKicker;
+      document.getElementById("prof-vol-title").textContent = s.profVolTitle;
+      document.getElementById("prof-vol-desc").textContent = s.profVolDesc;
+
+      document.getElementById("cont-kicker").textContent = s.contKicker;
+      document.getElementById("cont-heading").textContent = s.contHeading;
+      document.getElementById("cont-desc").textContent = s.contDesc;
+      document.getElementById("cont-cv-label").textContent = s.contCv;
+      document.getElementById("cont-form-title").textContent = s.contFormTitle;
+      document.getElementById("cont-form-badge").textContent = s.contFormBadge;
+      document.getElementById("lbl-msg-name").textContent = s.lblName;
+      document.getElementById("lbl-msg-email").textContent = s.lblEmail;
+      document.getElementById("lbl-msg-subject").textContent = s.lblSubject;
+      document.getElementById("lbl-msg-body").textContent = s.lblBody;
+      document.getElementById("form-status-text").textContent = s.formHint;
+      document.getElementById("btn-submit-contact").textContent = s.btnSend;
+
+      document.getElementById("disc-title").textContent = s.discTitle;
+      document.getElementById("disc-text").textContent = s.discText;
+      document.getElementById("btn-dismiss-disclaimer").textContent = s.discBtn;
+
+      document.getElementById("cm-lbl-context").textContent = s.cmContext;
+      document.getElementById("cm-lbl-solution").textContent = s.cmSolution;
+      document.getElementById("cm-lbl-outcome").textContent = s.cmOutcome;
+      document.getElementById("cm-lbl-tags").textContent = s.cmTags;
+    }
+
+    function setLanguage(langCode) {
+      if (langCode !== "it" && langCode !== "en") return;
+      state.lang = langCode;
+      document.documentElement.lang = langCode;
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, langCode);
+      } catch (e) {}
+      renderAll();
+    }
+
+    function renderAll() {
+      applyStaticTranslations();
+      renderBrandAndContacts();
+      renderWindingPath();
+      renderActiveStageSpotlight();
+      renderCategoryFilters();
+      renderProjectsGrid();
+      renderPathways();
+      renderLanguagesGrid();
+      renderSportsGrid();
+      renderVolunteeringGrid();
+      updateAnalyticsDisclaimerVisibility();
+      window.dispatchEvent(new CustomEvent("portfolio:languagechange", { detail: { lang: state.lang } }));
+    }
+
+    window.state = state;
+    window.renderAll = renderAll;
+    window.syncAndPersistState = syncAndPersistState;
+    window.showToast = showToast;
+    window.portfolioApp = {
+      state,
+      syncAndPersistState,
+      renderAll,
+      switchView
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+
+      const initialHash = window.location.hash.replace("#", "");
+      if (["agent", "percorso", "progetti", "profilo", "contatti"].includes(initialHash)) {
+        switchView(initialHash, false);
+      } else {
+        switchView("agent", false);
+      }
+
+      const langBtn = document.getElementById("lang-dropdown-btn");
+      const langMenu = document.getElementById("lang-dropdown-menu");
+      langBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = !langMenu.classList.contains("hidden");
+        langMenu.classList.toggle("hidden", isOpen);
+        langBtn.setAttribute("aria-expanded", String(!isOpen));
+      });
+
+      document.querySelectorAll("[data-set-lang]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setLanguage(btn.getAttribute("data-set-lang"));
+          langMenu.classList.add("hidden");
+          langBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#lang-dropdown-wrapper")) {
+          langMenu.classList.add("hidden");
+          langBtn.setAttribute("aria-expanded", "false");
+        }
+        const navTarget = e.target.closest("[data-nav]");
+        if (navTarget) {
+          e.preventDefault();
+          switchView(navTarget.getAttribute("data-nav"), true);
+        }
+      });
+
+      document.getElementById("btn-prev-step").addEventListener("click", () => {
+        if (state.selectedStepIndex > 0) {
+          state.selectedStepIndex -= 1;
+          renderWindingPath();
+          renderActiveStageSpotlight();
+        }
+      });
+
+      document.getElementById("btn-next-step").addEventListener("click", () => {
+        if (state.selectedStepIndex < state.data.milestones.length - 1) {
+          state.selectedStepIndex += 1;
+          renderWindingPath();
+          renderActiveStageSpotlight();
+        }
+      });
+
+      document.getElementById("header-logo-trigger").addEventListener("click", () => {
+        if (state.adminUnlocked) {
+          const inp = document.getElementById("quick-logo-file-input");
+          if (inp) inp.click();
+        } else {
+          switchView("agent", true);
+        }
+      });
+
+      document.getElementById("cm-close-btn").addEventListener("click", closeCaseModal);
+      document.getElementById("case-modal").addEventListener("click", (e) => {
+        if (e.target.id === "case-modal") closeCaseModal();
+      });
+
+      document.getElementById("contact-form").addEventListener("submit", handleContactSubmit);
+
+      document.getElementById("btn-dismiss-disclaimer").addEventListener("click", () => {
+        try {
+          localStorage.setItem(DISC_STORAGE_KEY, "1");
+        } catch (e) {}
+        document.getElementById("analytics-disclaimer-banner").classList.add("hidden");
+      });
+    });
+
+  </script>
+</body>
+</html>
